@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Liar's Dice - Pirate Edition</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="game-container">
+        <button id="exitGameButton" class="btn-exit" style="display: none;">✕ Exit</button>
+
+        <header class="game-header">
+            <h1>Liar's Dice</h1>
+        </header>
+
+        <div class="pirate-welcome" id="pirateWelcome">
+            <img src="pirate-captain.png" alt="Pirate Captain" class="pirate-captain">
+            <div class="speech-bubble">
+                <p id="pirateText" data-text="ARRRRRR Welcome to Pirate's Dice!"></p>
+            </div>
+            <div class="game-mode-selection">
+                <button id="newGameSimplified" class="btn btn-primary btn-large">
+                    New Game (Simplified)<br>
+                    <span class="mode-description">6 is highest • No wild 1s</span>
+                </button>
+                <button id="newGameTraditional" class="btn btn-primary btn-large">
+                    New Game (Traditional)<br>
+                    <span class="mode-description">1 (Ace) is highest • Wild 1s</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="game-status" id="gameStatus" style="display: none;">
+            <p id="statusMessage"></p>
+        </div>
+
+        <div class="current-bid-display" id="currentBidDisplay" style="display: none;">
+            <p>Current Bid: <span id="currentBid">None</span></p>
+        </div>
+
+        <div class="bid-history" id="bidHistory" style="display: none;">
+            <h3>Bid History (This Round)</h3>
+            <ul id="bidHistoryList">
+                <li class="no-bids">No bids yet this round</li>
+            </ul>
+        </div>
+
+        <div class="players-container" id="playersContainer" style="display: none;">
+            <!-- Player areas will be dynamically generated -->
+        </div>
+
+        <div class="game-controls">
+            <div class="bidding-interface" id="biddingInterface" style="display: none;">
+                <h3>Make Your Bid</h3>
+                <div class="bid-inputs">
+                    <div class="input-group">
+                        <label for="bidQuantity">Quantity:</label>
+                        <div class="custom-spinner">
+                            <input type="text" id="bidQuantity" readonly value="1">
+                            <div class="spinner-buttons">
+                                <button type="button" class="spinner-up" id="quantityUp">▲</button>
+                                <button type="button" class="spinner-down" id="quantityDown">▼</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label for="bidFaceValue">Face Value:</label>
+                        <div class="custom-spinner">
+                            <input type="text" id="bidFaceValue" readonly value="2">
+                            <div class="spinner-buttons">
+                                <button type="button" class="spinner-up" id="faceValueUp">▲</button>
+                                <button type="button" class="spinner-down" id="faceValueDown">▼</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="button-group">
+                    <button id="bidButton" class="btn btn-primary">Bid</button>
+                    <button id="challengeButton" class="btn btn-danger">Challenge!</button>
+                </div>
+            </div>
+
+            <div class="game-actions">
+                <button id="newGameButton" class="btn btn-secondary">New Game</button>
+                <button id="rulesButton" class="btn btn-secondary">Rules</button>
+                <button id="rollDiceButton" class="btn btn-primary" style="display: none;">Roll Dice</button>
+            </div>
+        </div>
+
+        <div class="game-over-screen" id="gameOverScreen" style="display: none;">
+            <h2 id="gameOverMessage"></h2>
+            <button id="playAgainButton" class="btn btn-primary">Play Again</button>
+        </div>
+
+        <div class="setup-screen" id="setupScreen" style="display: none;">
+            <h2>⚓ New Game ⚓</h2>
+            <div class="setup-content">
+                <div class="input-section">
+                    <label for="playerNameInput">Enter Your Name:</label>
+                    <input type="text" id="playerNameInput" placeholder="Captain" maxlength="20">
+                </div>
+                <div class="input-section">
+                    <label>Number of AI Opponents:</label>
+                    <div class="opponent-buttons">
+                        <button class="btn btn-opponent" data-opponents="1">1</button>
+                        <button class="btn btn-opponent" data-opponents="2">2</button>
+                        <button class="btn btn-opponent" data-opponents="3">3</button>
+                    </div>
+                </div>
+                <div class="button-group">
+                    <button id="startGameButton" class="btn btn-primary">Start Game</button>
+                    <button id="cancelSetupButton" class="btn btn-secondary">Cancel</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="rules-screen" id="rulesScreen" style="display: none;">
+            <h2>⚓ How to Play ⚓</h2>
+            <div class="rules-content">
+                <h3>Objective</h3>
+                <p>Be the last pirate with dice remaining!</p>
+
+                <h3>📘 Simplified Mode</h3>
+                <div class="rules-mode-section">
+                    <p><strong>Face Value Ranking: 6 > 5 > 4 > 3 > 2 > 1</strong></p>
+                    <p>Six is the highest! No wild cards - each die only counts as its face value.</p>
+                    <p><strong>Bidding Rules:</strong></p>
+                    <ul>
+                        <li>Higher quantity of same or higher face, OR</li>
+                        <li>Same quantity of higher face value</li>
+                        <li><em>Cannot decrease face value!</em></li>
+                    </ul>
+                </div>
+
+                <h3>📕 Traditional Mode (Perudo)</h3>
+                <div class="rules-mode-section">
+                    <p><strong>Face Value Ranking: 1 (Ace) > 6 > 5 > 4 > 3 > 2</strong></p>
+                    <p>Aces are the highest! Wild 1s count as any face value (except when bidding on 1s).</p>
+                    <p><strong>Bidding Rules:</strong></p>
+                    <ul>
+                        <li>Higher quantity of any face, OR</li>
+                        <li>Same quantity of higher face value</li>
+                    </ul>
+                </div>
+
+                <h3>Gameplay</h3>
+                <ol>
+                    <li><strong>Roll:</strong> All players roll their dice secretly</li>
+                    <li><strong>Bid:</strong> Players bid on total dice across ALL players
+                        <br><em>Example: "Five 4s" = at least 5 dice showing 4</em></li>
+                    <li><strong>Raise:</strong> Each bid must be higher (see mode-specific rules above)</li>
+                    <li><strong>Challenge:</strong> Don't believe the bid? Challenge it!
+                        <ul>
+                            <li>All dice revealed</li>
+                            <li>Bid correct? Challenger loses a die</li>
+                            <li>Bid wrong? Bidder loses a die</li>
+                        </ul>
+                    </li>
+                    <li><strong>Elimination:</strong> Lose all dice = walk the plank!</li>
+                </ol>
+            </div>
+            <button id="closeRulesButton" class="btn btn-primary">Got It!</button>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+    <script src="ai.js"></script>
+    <script>
+        // Initialize game when page loads
+        let game;
+
+        // Typewriter effect for pirate text
+        function typewriterEffect(elementId, text, speed = 80) {
+            const element = document.getElementById(elementId);
+            element.textContent = '';
+            let i = 0;
+
+            function type() {
+                if (i < text.length) {
+                    element.textContent += text.charAt(i);
+                    i++;
+                    setTimeout(type, speed);
+                }
+            }
+
+            type();
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            game = new Game();
+
+            // Start typewriter effect on load
+            const pirateText = document.getElementById('pirateText');
+            if (pirateText && pirateText.dataset.text) {
+                typewriterEffect('pirateText', pirateText.dataset.text);
+            }
+
+            let selectedOpponents = 2; // Default
+            let selectedGameMode = 'simplified'; // Default
+
+            // Show setup screen with game mode selection
+            function showSetupScreen(gameMode) {
+                selectedGameMode = gameMode;
+                document.getElementById('setupScreen').style.display = 'block';
+                document.getElementById('playerNameInput').value = '';
+                document.getElementById('playerNameInput').focus();
+
+                // Reset opponent selection
+                document.querySelectorAll('.btn-opponent').forEach(btn => {
+                    btn.classList.remove('selected');
+                    if (btn.dataset.opponents === '2') {
+                        btn.classList.add('selected');
+                    }
+                });
+                selectedOpponents = 2;
+            }
+
+            document.getElementById('newGameSimplified').addEventListener('click', () => {
+                showSetupScreen('simplified');
+            });
+
+            document.getElementById('newGameTraditional').addEventListener('click', () => {
+                showSetupScreen('traditional');
+            });
+
+            document.getElementById('newGameButton').addEventListener('click', () => {
+                showSetupScreen('simplified');
+            });
+
+            // Handle opponent button clicks
+            document.querySelectorAll('.btn-opponent').forEach(button => {
+                button.addEventListener('click', () => {
+                    document.querySelectorAll('.btn-opponent').forEach(btn => {
+                        btn.classList.remove('selected');
+                    });
+                    button.classList.add('selected');
+                    selectedOpponents = parseInt(button.dataset.opponents);
+                });
+            });
+
+            document.getElementById('startGameButton').addEventListener('click', () => {
+                const playerName = document.getElementById('playerNameInput').value.trim() || 'Captain';
+                document.getElementById('setupScreen').style.display = 'none';
+                game.startNewGame(selectedOpponents, playerName, selectedGameMode);
+            });
+
+            document.getElementById('cancelSetupButton').addEventListener('click', () => {
+                document.getElementById('setupScreen').style.display = 'none';
+            });
+
+            document.getElementById('rollDiceButton').addEventListener('click', () => {
+                game.rollDice();
+            });
+
+            document.getElementById('bidButton').addEventListener('click', () => {
+                const quantity = parseInt(document.getElementById('bidQuantity').value);
+                const faceValue = parseInt(document.getElementById('bidFaceValue').value);
+                game.makeBid(quantity, faceValue);
+            });
+
+            document.getElementById('challengeButton').addEventListener('click', () => {
+                game.challenge();
+            });
+
+            document.getElementById('playAgainButton').addEventListener('click', () => {
+                document.getElementById('gameOverScreen').style.display = 'none';
+                document.getElementById('setupScreen').style.display = 'block';
+                document.getElementById('playerNameInput').value = '';
+                document.getElementById('playerNameInput').focus();
+
+                // Reset opponent selection
+                document.querySelectorAll('.btn-opponent').forEach(btn => {
+                    btn.classList.remove('selected');
+                    if (btn.dataset.opponents === '2') {
+                        btn.classList.add('selected');
+                    }
+                });
+                selectedOpponents = 2;
+            });
+
+            document.getElementById('exitGameButton').addEventListener('click', () => {
+                if (confirm('Exit game and return to main menu? Current game will be lost.')) {
+                    game.returnToMenu();
+                }
+            });
+
+            document.getElementById('rulesButton').addEventListener('click', () => {
+                document.getElementById('rulesScreen').style.display = 'block';
+            });
+
+            document.getElementById('closeRulesButton').addEventListener('click', () => {
+                document.getElementById('rulesScreen').style.display = 'none';
+            });
+
+            // Quantity spinner controls
+            document.getElementById('quantityUp').addEventListener('click', () => {
+                const input = document.getElementById('bidQuantity');
+                const currentValue = parseInt(input.value);
+                if (!isNaN(currentValue) && currentValue < 99) {
+                    input.value = currentValue + 1;
+                }
+            });
+
+            document.getElementById('quantityDown').addEventListener('click', () => {
+                const input = document.getElementById('bidQuantity');
+                const currentValue = parseInt(input.value);
+                if (!isNaN(currentValue) && currentValue > 1) {
+                    input.value = currentValue - 1;
+                }
+            });
+
+            // Face Value spinner controls
+            document.getElementById('faceValueUp').addEventListener('click', () => {
+                const currentValue = parseInt(document.getElementById('bidFaceValue').value);
+                const newValue = game.getNextHigherFaceValue(currentValue);
+                if (newValue !== null) {
+                    document.getElementById('bidFaceValue').value = newValue;
+                }
+            });
+
+            document.getElementById('faceValueDown').addEventListener('click', () => {
+                const currentValue = parseInt(document.getElementById('bidFaceValue').value);
+                const newValue = game.getNextLowerFaceValue(currentValue);
+                if (newValue !== null) {
+                    document.getElementById('bidFaceValue').value = newValue;
+                }
+            });
+        });
+    </script>
+</body>
+</html>

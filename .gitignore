@@ -1,0 +1,10 @@
+# macOS
+.DS_Store
+
+# Claude files
+.claude/
+
+# Extra files not needed for the game
+pirate_images/
+pirate-skeleton.png
+pirate-welcome.png
